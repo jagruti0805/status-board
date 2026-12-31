@@ -1,0 +1,12 @@
+
+apiVersion: 1
+
+providers:
+  - name: Status Board
+    orgId: 1
+    folder: Status Board
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards/status-board

@@ -1,0 +1,8 @@
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shikhar-lab
+  labels:
+    app: status-board
+    environment: learning

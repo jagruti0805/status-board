@@ -1,0 +1,74 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: status-board
+  namespace: shikhar-lab
+  labels:
+    app: status-board
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: status-board
+
+  template:
+    metadata:
+      labels:
+        app: status-board
+
+    spec:
+      containers:
+        - name: status-board
+          image: status-board:v1
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: http
+              containerPort: 5000
+              protocol: TCP
+
+          env:
+            - name: CONFIG
+              value: /etc/status-board/sites.yaml
+
+          volumeMounts:
+            - name: config-volume
+              mountPath: /etc/status-board
+              readOnly: true
+
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 5000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+
+      volumes:
+        - name: config-volume
+          configMap:
+            name: status-board-config
+            items:
+              - key: sites.yaml
+                path: sites.yaml

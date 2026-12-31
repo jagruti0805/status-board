@@ -1,0 +1,30 @@
+
+groups:
+  - name: status-board-alerts
+    rules:
+      - alert: WebsiteDown
+        expr: status_board_up == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "A monitored website is DOWN"
+          description: "A website monitored by Status Board is reporting DOWN for 2 minutes."
+
+      - alert: StatusBoardDown
+        expr: up{job="status-board"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Status Board application is unreachable"
+          description: "Prometheus cannot scrape the Status Board application."
+
+      - alert: NoMetricsReceived
+        expr: absent(status_board_up)
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Status Board metrics are missing"
+          description: "Prometheus has not received the status_board_up metric."

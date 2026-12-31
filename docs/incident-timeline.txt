@@ -1,0 +1,68 @@
+STATUS BOARD – INCIDENT TIMELINE
+
+Project: Status Board – Website Uptime Monitoring
+Namespace: shikhar-lab
+Environment: Local Kubernetes (kind)
+Date: 30 December 2026
+
+INCIDENT 1: WRONG IMAGE TAG
+
+Problem:
+Deployment was updated with an invalid image tag: status-board:wrong-v999.
+
+Impact:
+New pods entered ImagePullBackOff. Existing healthy pods continued running.
+
+Root Cause:
+The requested container image tag was invalid and unavailable.
+
+Detection:
+kubectl describe pod showed ImagePullBackOff and ErrImagePull.
+
+Recovery:
+kubectl rollout undo deployment/status-board -n shikhar-lab
+
+Verification:
+Deployment successfully rolled out and image status-board:v1 was restored.
+
+
+INCIDENT 2: BROKEN CONFIGMAP
+
+Problem:
+GitHub monitoring URL was intentionally changed to an invalid hostname.
+
+Impact:
+GitHub monitoring could report DOWN while other websites remained accessible.
+
+Detection:
+Application logs and monitoring metrics.
+
+Root Cause:
+Incorrect website URL in the ConfigMap.
+
+Recovery:
+Restored the original sites.yaml configuration.
+
+Verification:
+Original Google, GitHub and Python URLs were restored.
+
+
+INCIDENT 3: ZERO REPLICAS
+
+Problem:
+Status Board Deployment was scaled to zero replicas.
+
+Impact:
+All Status Board pods terminated. Grafana and Prometheus remained running.
+
+Root Cause:
+Deployment replica count was intentionally changed to zero.
+
+Detection:
+kubectl get pods showed no Status Board pods.
+
+Recovery:
+kubectl scale deployment/status-board --replicas=2 -n shikhar-lab
+
+Final Verification:
+Pending confirmation of 2 healthy Status Board replicas.
